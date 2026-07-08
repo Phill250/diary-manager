@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart diary management tool</title>
+  <style>
+    body { background: #0f172a; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+    .card, .logs { background: #1e293b; padding: 15px; border-radius: 12px; width: 300px; text-align: center; border: 1px solid #334155; margin-bottom: 15px; box-sizing: border-box; }
+    .row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 0.85rem; font-weight: bold; }
+    input, select { width: 110px; background: #020617; border: 1px solid #475569; border-radius: 4px; color: #fff; padding: 4px; text-align: center; }
+    button { flex: 1; border: 0; padding: 8px; border-radius: 6px; font-weight: bold; cursor: pointer; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #334155; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3 style="margin: 0 0 10px;"> Diary manager</h3>
+    <div class="row">Date: <input type="date" id="date"></div>
+    <div class="row">Feed (kg): <input type="number" id="feed" placeholder="e.g. 5"></div>
+    <div class="row">Milking Times:
+      <select id="times">
+        <option value="1">1 time</option>
+        <option value="2" selected>2 times</option>
+        <option value="3">3 times</option>
+      </select>
+    </div>
+    <div id="inputs"></div>
+    <div style="display: flex; gap: 8px; margin: 10px 0;">
+      <button id="calc" style="background: #2563eb;">Analyze & Save</button>
+      <button id="reset" style="background: #475569;">Reset</button>
+    </div>
+    <div style="background: #020617; padding: 8px; border-radius: 8px; text-align: left; font-size: 0.75rem;">
+      <span id="badge" style="background: #475569; padding: 2px 6px; border-radius: 4px; font-weight: bold;">Ready</span>
+      <p id="advice" style="color: #94a3b8; margin: 6px 0 0 0;">Enter values above to check performance.</p>
+    </div>
+  </div>
+
+  <div class="logs">
+    <h4 style="margin: 0; text-align: left;">Performance Log</h4>
+    <table>
+      <thead><tr><th>Date</th><th>Feed</th><th>Milk</th><th>Status</th></tr></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    document.getElementById('date').valueAsDate = new Date();
+
+    function makeBoxes() {
+      var num = parseInt(document.getElementById('times').value);
+      var box = document.getElementById('inputs');
+      box.innerHTML = '';
+      for (var i = 1; i <= num; i++) {
+        box.innerHTML += '<div class="row">Milking #' + i + ':<input type="number" class="milk" placeholder="Liters"></div>';
+      }
+    }
+    document.getElementById('times').onchange = makeBoxes;
+    makeBoxes();
+
+    document.getElementById('calc').onclick = function() {
+      var dt = document.getElementById('date').value;
+      var fd = parseFloat(document.getElementById('feed').value);
+      var inputs = document.querySelectorAll('.milk');
+      var total = 0;
+      var valid = true;
+
+      for (var i = 0; i < inputs.length; i++) {
+        var v = parseFloat(inputs[i].value);
+        if (isNaN(v) || v < 0) { valid = false; } else { total += v; }
+      }
+
+      if (!valid || isNaN(fd) || fd < 0 || !dt) {
+        alert("Please fill all boxes correctly.");
+        return;
+      }
+
+      var stat = "Good Condition", col = "#16a34a", adv = "Great work! Cow is healthy.";
+      if (total < 8) {
+        stat = "Critical Alert"; col = "#dc2626"; adv = "Check for illness or injuries immediately.";
+      } else if (total < 15) {
+        stat = "Warning / Low"; col = "#ea580c"; adv = "Check if she finishes her " + fd + "kg feed ration.";
+      }
+
+      var badge = document.getElementById('badge');
+      badge.textContent = stat;
+      badge.style.background = col;
+      document.getElementById('advice').textContent = adv;
+
+      var row = '<tr><td>' + dt + '</td><td>' + fd + 'kg</td><td>' + total.toFixed(1) + 'L</td><td style="font-weight:bold;color:' + col + '">' + stat.split(' ')[0] + '</td></tr>';
+      document.getElementById('table-body').innerHTML += row;
+    };
+
+    document.getElementById('reset').onclick = function() {
+      document.getElementById('date').valueAsDate = new Date();
+      document.getElementById('feed').value = "";
+      document.getElementById('times').value = "2";
+      makeBoxes();
+      var b = document.getElementById('badge');
+      b.textContent = "Ready";
+      b.style.background = "#475569";
+      document.getElementById('advice').textContent = "Enter values above to check performance.";
+    };
+  </script>
+</body>
+</html>
